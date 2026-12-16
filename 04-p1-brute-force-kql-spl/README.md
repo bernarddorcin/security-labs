@@ -10,9 +10,9 @@ All data is **simulated** (fictional company "Lab Corp", documentation IP ranges
 |---|---|
 | Tests passed | **4 of 4** (positive, negative, below threshold, at threshold) |
 | Query languages | **SPL and KQL**, same rules, same answers |
-| Alert noise after tuning | **18 rows down to 4** (Splunk, 30 days) |
+| Alert noise after tuning | **19 rows down to 5** (Splunk, 30 days) |
 | Time from attack to alert | **about 3 minutes** in the replay (injected 15:56, alert fired 16:00) |
-| Validated | Dec 15, 2026 |
+| Validated | Dec 15, 2026. Splunk numbers re-checked Dec 16, 2026 |
 
 ---
 
@@ -32,8 +32,8 @@ A plain "5 or more failures in a day" rule points at the wrong place. In the 30-
 
 | Source | Failures | What it is |
 |---|---|---|
-| 127.0.0.1 | 88 | Local logon typos at workstations |
-| 198.51.100.45 | 28 | The attacker: two bursts of 14 (the original attack and my replay of it) |
+| 127.0.0.1 | 90 | Local logon typos at workstations |
+| 198.51.100.45 | 70 | The attacker: the Dec 1 attack, plus my replays on Dec 14 and Dec 15 |
 | 203.0.113.250 | 24 | A known vulnerability scanner, with an owner |
 | 198.51.100.47 | 10 | A second burst, no success |
 | 198.51.100.46 | 9 | One failure under the threshold |
@@ -66,28 +66,28 @@ Each row is the same step in Splunk (left) and Azure Data Explorer (right). Splu
 | ![Splunk event counts](screenshots/01-event-counts.png) | ![KQL event counts](screenshots/kql-01-event-counts.png) |
 
 ### 2. Baseline: who is failing most?
-*Look for:* 127.0.0.1 is first by a wide margin, and it is only typos. Splunk 88, KQL 79 (the Splunk number includes more recent activity).
+*Look for:* 127.0.0.1 is first by a wide margin, and it is only typos. Splunk 90, KQL 79 (the Splunk number includes more recent activity).
 
 | Splunk | Azure Data Explorer |
 |---|---|
 | ![Splunk baseline](screenshots/02-baseline-failures-by-source.png) | ![KQL baseline](screenshots/kql-02-baseline-failures-by-source.png) |
 
 ### 3. Burst rule: 10 or more failures in 5 minutes
-*Look for:* only two sources qualify: `198.51.100.45` (14 on `labadmin`) and `198.51.100.47` (10 on `administrator`), both against `LC-JUMP01`. The Splunk screenshot was taken before the replay; running it now adds the replay as an extra row.
+*Look for:* in KQL only two sources qualify: `198.51.100.45` (14 on `labadmin`) and `198.51.100.47` (10 on `administrator`), both against `LC-JUMP01`. Splunk shows five windows: `198.51.100.45` in four (Dec 1 at 14, Dec 14 at 14, and two Dec 15 windows at 18 and 19 from the replays) and `198.51.100.47` once (Dec 3 at 10).
 
 | Splunk | Azure Data Explorer |
 |---|---|
 | ![Splunk burst rule](screenshots/03-burst-rule-5min-window.png) | ![KQL burst rule](screenshots/kql-03-burst-rule-5min-window.png) |
 
 ### 4. Success after failures
-*Look for:* one source and account, `198.51.100.45` on `labadmin`, with 14 failures and 1 success. Splunk shows it twice (Dec 1 and the Dec 14 replay). This is the High-severity case.
+*Look for:* one source and account, `198.51.100.45` on `labadmin`, with 14 failures and 1 success. Splunk shows three windows: Dec 1 (14 failures, 1 success), Dec 14 (14 failures, 1 success), and Dec 15 (37 failures, 2 successes, from the second replay). This is the High-severity case.
 
 | Splunk | Azure Data Explorer |
 |---|---|
 | ![Splunk success after failures](screenshots/04-success-after-failures.png) | ![KQL success after failures](screenshots/kql-04-success-after-failures.png) |
 
 ### 5. Alerts that actually fire
-Two scheduled alerts run every 5 minutes over the last 15 minutes. I replayed the attack with the data generator and the success-after-burst alert fired about 3 minutes later. A second injection the same day fired both alerts again (Burst at 16:05, Success after Burst at 16:00).
+Two scheduled alerts run every 5 minutes over the last 15 minutes. I replayed the attack with the data generator and the success-after-burst alert fired about 3 minutes later. A second injection on Dec 15 fired both alerts again (Burst at 16:05, Success after Burst at 16:00). A third injection on Dec 16 at 10:17 fired both at 10:25 (Burst and Success after Burst), and the Burst alert had not repeated by 10:42.
 
 | Alert | Rule | Severity | Throttle |
 |---|---|---|---|
@@ -118,21 +118,21 @@ The four cases are already planted in the data.
 | Below threshold | 198.51.100.46, `administrator` | No alert | 9 failures: no alert | Pass |
 | At threshold, no success | 198.51.100.47, `administrator` | Burst alert only | 10 failures: burst alerts, success rule does not | Pass |
 
-*Look for:* the Burst_Rule and Success_Rule columns match the Expected column on every row. In Splunk the positive row shows 28 failures and 2 successes because the replay doubled that source.
+*Look for:* the Burst_Rule and Success_Rule columns match the Expected column on every row. In Splunk the positive row shows more than 14 failures, because the replays added events for that source.
 
 | Splunk | Azure Data Explorer |
 |---|---|
 | ![Splunk test table](screenshots/08-test-table-results.png) | ![KQL test table](screenshots/kql-06-test-table-results.png) |
 
 ### 7. Tuning: how much noise did it remove?
-The naive rule (5+ failures from one source in a day) is dominated by local typos and the scanner. Splunk naive rule: 18 rows, made up of 10 local-typo days, 4 scanner days and 4 real attack days. After the allowlist and the local exclusion: 4 rows. In KQL (no replay): 16 rows down to 3.
+The naive rule (5+ failures from one source in a day) is dominated by local typos and the scanner. Splunk naive rule: 19 rows. After the allowlist and the local exclusion: 5 rows. In KQL (no replay): 16 rows down to 3.
 
 | Rule | Splunk rows (30 days) | KQL rows |
 |---|---|---|
-| Naive daily count | 18 | 16 |
-| Daily count plus allowlist | 4 | 3 |
-| 10 failures in 5 minutes | 3 | 2 |
-| 10 failures plus a success | 2 | 1 |
+| Naive daily count | 19 | 16 |
+| Daily count plus allowlist | 5 | 3 |
+| 10 failures in 5 minutes | 5 | 2 |
+| 10 failures plus a success | 3 | 1 |
 
 | Splunk: before | Splunk: after | KQL: before | KQL: after |
 |---|---|---|---|
