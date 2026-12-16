@@ -16,16 +16,19 @@ flowchart LR
     DET --> TRI["Triage<br/>ticket notes · containment · tuning"]
 ```
 
-VMware Workstation, both VMs on an isolated NAT network with static IPs. Microsoft Sentinel and Defender XDR are added in Lab 02.
+VMware Workstation, both VMs on an isolated NAT network with static IPs. Lab 04 runs on a separate simulated Lab Corp data set (Splunk and Azure Data Explorer). Microsoft Sentinel and Defender XDR labs are planned.
 
 ## Labs
 
 | # | Lab | Skills shown | Status |
 | --- | --- | --- | --- |
 | 01 | [Splunk home SIEM](01-splunk-home-siem/) | Splunk Universal Forwarder, Sysmon, Windows and Linux logs, SPL detections, alerts, dashboard | In progress |
-| 02 | [Microsoft Sentinel + Defender XDR](02-sentinel-defender/) | Sentinel analytics rules, KQL, incident handling, Defender for Endpoint response, advanced hunting | Planned |
-| 03 | [GRC package](03-grc-package/) | HIPAA risk assessment, vendor risk review, risk register, control testing | Planned |
-| 04 | [Same attack, two SIEMs](04-two-siems-capstone/) | Splunk vs Sentinel side by side, plus automation | Planned |
+| 04 | [Brute-force detection in SPL and KQL](04-p1-brute-force-kql-spl/) | Burst and success-after-burst rules, scheduled alerts, test table, tuning, runbook, on simulated Lab Corp data | Done |
+| 10 | Splunk depth | streamstats, lookups, tstats, Enterprise Security basics | Next |
+| 05 | New admin in a privileged group | Events 4720/4728/4732, joins, tuning, SPL and KQL | Planned |
+| 07 | Suspicious PowerShell incident | Sentinel and Defender triage, response actions, runbook | Planned |
+| V1 | Vulnerability scan and prioritization | Scan, risk-rank findings, remediation SLAs | Planned |
+| GRC | Control evidence package | Map detections to NIST CSF and SOC 2, audit evidence sample | Planned |
 
 ## Detections so far
 
@@ -35,7 +38,20 @@ VMware Workstation, both VMs on an isolated NAT network with static IPs. Microso
 | LC-002 | Encoded / download-cradle PowerShell | T1059.001, T1027 | [spl](01-splunk-home-siem/detections/spl/LC-002_encoded_powershell.spl) | [kql](01-splunk-home-siem/detections/kql/LC-002_encoded_powershell.kql) |
 | LC-003 | New local administrator | T1136.001, T1098 | [spl](01-splunk-home-siem/detections/spl/LC-003_new_local_admin.spl) | [kql](01-splunk-home-siem/detections/kql/LC-003_new_local_admin.kql) |
 | LC-004 | SSH brute force (Linux) | T1110.001 | [spl](01-splunk-home-siem/detections/spl/LC-004_ssh_bruteforce.spl) | [kql](01-splunk-home-siem/detections/kql/LC-004_ssh_bruteforce.kql) |
+| LC-005 | Burst: 10+ failed logons in 5 minutes | T1110.001 | [spl](04-p1-brute-force-kql-spl/queries/spl.md) | [kql](04-p1-brute-force-kql-spl/queries/kql.md) |
+| LC-006 | Success after burst | T1110.001, T1078 | [spl](04-p1-brute-force-kql-spl/queries/spl.md) | [kql](04-p1-brute-force-kql-spl/queries/kql.md) |
+
+## ATT&CK coverage (validated only)
+
+| Technique | Status | Lab |
+| --- | --- | --- |
+| T1110.001 Password Guessing | Detected, tested in SPL and KQL | [04](04-p1-brute-force-kql-spl/detections.md) |
+| T1078 Valid Accounts | Partly (success after burst) | [04](04-p1-brute-force-kql-spl/detections.md) |
+| T1110.003 Password Spraying | Not covered yet | planned |
+| T1021.001 Remote Desktop Protocol | Not covered yet | planned |
+
+Technique IDs are labels for what each rule was tested against, not a claim of broad coverage.
 
 ## About me
 
-Bernard Dorcin, Cybersecurity Engineer (Splunk SIEM triage across 12 environments; GRC in healthcare). Splunk Core Certified Power User, CompTIA Security+. [LinkedIn](https://www.linkedin.com/in/bernard-dorcin/) · [GitHub profile](https://github.com/bernarddorcin)
+Bernard Dorcin, cybersecurity engineer working where detection and GRC meet: investigating and tuning SIEM alerts across client environments, writing tested detections in SPL and KQL, with a healthcare and public-sector GRC background (HIPAA, NIST 800-53). Splunk Core Certified Power User, CompTIA Security+ CE. [LinkedIn](https://www.linkedin.com/in/bernard-dorcin/) · [GitHub profile](https://github.com/bernarddorcin)
