@@ -10,9 +10,9 @@ All data is **simulated** (fictional company "Lab Corp", documentation IP ranges
 |---|---|
 | Tests passed | **4 of 4** (positive, negative, below threshold, at threshold) |
 | Query languages | **SPL and KQL**, same rules, same answers |
-| Alert noise after tuning | **19 rows down to 5** (Splunk, 30 days) |
+| Alert noise after tuning | **18 rows down to 4** (Splunk, 30 days) |
 | Time from attack to alert | **about 3 minutes** in the replay (injected 15:56, alert fired 16:00) |
-| Validated | Dec 15, 2026. Splunk numbers re-checked Dec 16, 2026 |
+| Validated | Dec 15, 2026. Tuning counts are from before that day's test replay |
 
 ---
 
@@ -125,14 +125,14 @@ The four cases are already planted in the data.
 | ![Splunk test table](screenshots/08-test-table-results.png) | ![KQL test table](screenshots/kql-06-test-table-results.png) |
 
 ### 7. Tuning: how much noise did it remove?
-The naive rule (5+ failures from one source in a day) is dominated by local typos and the scanner. Splunk naive rule: 19 rows. After the allowlist and the local exclusion: 5 rows. In KQL (no replay): 16 rows down to 3.
+The naive rule (5+ failures from one source in a day) is dominated by local typos and the scanner. Splunk naive rule: 18 rows. After the allowlist and the local exclusion: 4 rows. In KQL (no replay): 16 rows down to 3.
 
 | Rule | Splunk rows (30 days) | KQL rows |
 |---|---|---|
-| Naive daily count | 19 | 16 |
-| Daily count plus allowlist | 5 | 3 |
-| 10 failures in 5 minutes | 5 | 2 |
-| 10 failures plus a success | 3 | 1 |
+| Naive daily count | 18 | 16 |
+| Daily count plus allowlist | 4 | 3 |
+| 10 failures in 5 minutes | 3 | 2 |
+| 10 failures plus a success | 2 | 1 |
 
 | Splunk: before | Splunk: after | KQL: before | KQL: after |
 |---|---|---|---|
