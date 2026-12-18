@@ -73,14 +73,14 @@ Each row is the same step in Splunk (left) and Azure Data Explorer (right). Splu
 | ![Splunk baseline](screenshots/02-baseline-failures-by-source.png) | ![KQL baseline](screenshots/kql-02-baseline-failures-by-source.png) |
 
 ### 3. Burst rule: 10 or more failures in 5 minutes
-*Look for:* in KQL only two sources qualify: `198.51.100.45` (14 on `labadmin`) and `198.51.100.47` (10 on `administrator`), both against `LC-JUMP01`. Splunk shows five windows: `198.51.100.45` in four (Dec 1 at 14, Dec 14 at 14, and two Dec 15 windows at 18 and 19 from the replays) and `198.51.100.47` once (Dec 3 at 10).
+*Look for:* in KQL only two sources qualify: `198.51.100.45` (14 on `labadmin`) and `198.51.100.47` (10 on `administrator`), both against `LC-JUMP01`. Splunk shows five windows (all-time, including the two Dec 15 replay windows): `198.51.100.45` in four (Dec 1 at 14, Dec 14 at 14, and two Dec 15 windows at 18 and 19 from the replays) and `198.51.100.47` once (Dec 3 at 10).
 
 | Splunk | Azure Data Explorer |
 |---|---|
 | ![Splunk burst rule](screenshots/03-burst-rule-5min-window.png) | ![KQL burst rule](screenshots/kql-03-burst-rule-5min-window.png) |
 
 ### 4. Success after failures
-*Look for:* one source and account, `198.51.100.45` on `labadmin`, with 14 failures and 1 success. Splunk shows three windows: Dec 1 (14 failures, 1 success), Dec 14 (14 failures, 1 success), and Dec 15 (37 failures, 2 successes, from the second replay). This is the High-severity case.
+*Look for:* one source and account, `198.51.100.45` on `labadmin`, with 14 failures and 1 success. Splunk shows three windows (all-time, including the Dec 15 replay): Dec 1 (14 failures, 1 success), Dec 14 (14 failures, 1 success), and Dec 15 (37 failures, 2 successes, from the second replay). This is the High-severity case.
 
 | Splunk | Azure Data Explorer |
 |---|---|
